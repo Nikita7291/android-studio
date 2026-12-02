@@ -20,6 +20,9 @@
 - Язык: Kotlin 2.0.21
 - Интерфейс: Jetpack Compose и Material 3
 - Навигация: Navigation Compose (`NavHost`, `NavController`)
+- Локальная база данных: Room (Entity, DAO, Database)
+- Списки записей: RecyclerView
+- Настройки пользователя: SharedPreferences
 - Среда разработки: Android Studio
 - Android SDK: минимальная версия API 24 (Android 7.0), целевая версия API 34
 - Android Gradle Plugin: 8.7.3
@@ -29,7 +32,11 @@
 
 - **MainActivity** отвечает за запуск приложения и применение общей темы.
 - **navigation/AppNavigation.kt** содержит граф навигации, маршруты экранов и нижнюю панель разделов.
-- **data/DrivingData.kt** хранит модели и учебные данные приложения.
+- **data/DrivingData.kt** содержит модели предметной области.
+- **data/local/** содержит Room Database, DAO и TypeConverter.
+- **data/DrivingRepository.kt** предоставляет доступ к локальным данным и первоначальное заполнение базы.
+- **settings/UserPreferences.kt** сохраняет пользовательские настройки через SharedPreferences.
+- **DataManagementScreen.kt** предоставляет CRUD-интерфейс для упражнений, вопросов и пунктов памятки.
 - Экраны интерфейса реализованы отдельными Compose-функциями и подключаются к графу через события навигации.
 
 ## Структура проекта
@@ -41,7 +48,13 @@ PrakticheskiyEkzamen/
 │   │   ├── java/ru/nikita/autoexam/
 │   │   │   ├── MainActivity.kt
 │   │   │   ├── navigation/AppNavigation.kt
-│   │   │   └── data/DrivingData.kt
+│   │   │   ├── data/DrivingData.kt
+│   │   │   ├── data/DrivingRepository.kt
+│   │   │   ├── data/local/AppDatabase.kt
+│   │   │   ├── data/local/DrivingDao.kt
+│   │   │   ├── data/local/StringListConverter.kt
+│   │   │   ├── settings/UserPreferences.kt
+│   │   │   └── DataManagementScreen.kt
 │   │   ├── res/drawable/ic_launcher.xml
 │   │   ├── res/values/styles.xml
 │   │   └── AndroidManifest.xml
@@ -83,6 +96,13 @@ gradlew.bat assembleDebug
 ## Рекламное описание
 
 Текст для карточки приложения в RuStore подготовлен в файле [RUSTORE.md](RUSTORE.md).
+
+## Работа с локальными данными
+
+- При первом запуске Room получает стартовые упражнения, вопросы теста и пункты памятки.
+- В разделе «Управление данными» доступны добавление, просмотр, изменение и удаление записей всех трёх типов.
+- Список записей выводится с помощью RecyclerView.
+- В разделе «Настройки» сохраняются имя пользователя и параметр уведомлений через SharedPreferences.
 
 ## Планы развития
 

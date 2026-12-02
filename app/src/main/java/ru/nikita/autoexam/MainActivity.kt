@@ -51,10 +51,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.nikita.autoexam.navigation.AppNavigation
+import ru.nikita.autoexam.data.ChecklistItem
 import ru.nikita.autoexam.data.DrivingExercise
-import ru.nikita.autoexam.data.drivingExercises
-import ru.nikita.autoexam.data.preDriveChecklist
-import ru.nikita.autoexam.data.quizQuestions
+import ru.nikita.autoexam.data.QuizQuestion
 
 private val AppBackground = Color(0xFFF5F7FC)
 private val PrimaryBlue = Color(0xFF315CE8)
@@ -95,7 +94,9 @@ internal fun HomeScreen(
     onOpenExercises: () -> Unit,
     onOpenChecklist: () -> Unit,
     onOpenQuiz: () -> Unit,
-    onOpenExercise: (Int) -> Unit
+    onOpenExercise: (Int) -> Unit,
+    onOpenDataManagement: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -185,6 +186,19 @@ internal fun HomeScreen(
             onClick = onOpenQuiz
         )
 
+        ActionCard(
+            icon = "🗂️",
+            title = "Управление данными",
+            subtitle = "Добавление, изменение и удаление записей",
+            onClick = onOpenDataManagement
+        )
+        ActionCard(
+            icon = "⚙️",
+            title = "Настройки",
+            subtitle = "Имя пользователя и уведомления",
+            onClick = onOpenSettings
+        )
+
         Text(
             text = "Учебные материалы. Выполняйте упражнения на автомобиле только под контролем инструктора.",
             color = MutedText,
@@ -257,7 +271,10 @@ private fun ActionCard(icon: String, title: String, subtitle: String, onClick: (
 }
 
 @Composable
-internal fun ExerciseListScreen(onOpenExercise: (Int) -> Unit) {
+internal fun ExerciseListScreen(
+    exercises: List<DrivingExercise>,
+    onOpenExercise: (Int) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
             Text("ТРЕНИРОВКА", color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
@@ -269,8 +286,7 @@ internal fun ExerciseListScreen(onOpenExercise: (Int) -> Unit) {
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(drivingExercises.size) { index ->
-                val exercise = drivingExercises[index]
+            items(exercises, key = { it.id }) { exercise ->
                 ExerciseListCard(exercise = exercise, onClick = { onOpenExercise(exercise.id) })
             }
         }
@@ -385,14 +401,15 @@ private fun InfoPanel(title: String, text: String, background: Color) {
 }
 
 @Composable
-internal fun ChecklistScreen() {
-    var checkedItems by rememberSaveable { mutableStateOf(setOf<Int>()) }
-    val progress = checkedItems.size.toFloat() / preDriveChecklist.size.toFloat()
+internal fun ChecklistScreen(
+    items: List<ChecklistItem>,
+    onCheckedChange: (ChecklistItem, Boolean) -> Unit
+) {
+    val completedCount = items.count { it.isChecked }
+    val progress = if (items.isEmpty()) 0f else completedCount.toFloat() / items.size.toFloat()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -403,7 +420,7 @@ internal fun ChecklistScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Выполнено", color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    Text("${checkedItems.size} из ${preDriveChecklist.size}", color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("$completedCount из ${items.size}", color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
                     progress = progress,
@@ -415,52 +432,48 @@ internal fun ChecklistScreen() {
         }
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-                preDriveChecklist.forEachIndexed { index, item ->
+                items.forEachIndexed { index, item ->
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                checkedItems = if (index in checkedItems) checkedItems - index else checkedItems + index
-                            }
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable { onCheckedChange(item, !item.isChecked) }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
-                            checked = index in checkedItems,
-                            onCheckedChange = { isChecked ->
-                                checkedItems = if (isChecked) checkedItems + index else checkedItems - index
-                            }
+                            checked = item.isChecked,
+                            onCheckedChange = { checked -> onCheckedChange(item, checked) }
                         )
                         Text(
-                            item,
+                            item.title,
                             modifier = Modifier.weight(1f),
-                            color = if (index in checkedItems) MutedText else DarkText,
+                            color = if (item.isChecked) MutedText else DarkText,
                             fontSize = 14.sp,
                             lineHeight = 19.sp
                         )
                     }
-                    if (index != preDriveChecklist.lastIndex) Divider(color = Color(0xFFEEF1F7))
+                    if (index != items.lastIndex) Divider(color = Color(0xFFEEF1F7))
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { checkedItems = emptySet() }, shape = RoundedCornerShape(12.dp)) {
-                Text("Сбросить")
-            }
-            if (checkedItems.size == preDriveChecklist.size) {
-                Text("Все пункты отмечены", color = Color(0xFF16845D), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            }
+        if (items.isNotEmpty() && completedCount == items.size) {
+            Text("Все пункты отмечены", color = Color(0xFF16845D), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         InfoPanel(
             title = "Помните",
-            text = "Отметки в памятке помогают ничего не забыть, но не заменяют полноценную проверку безопасности и указания инструктора.",
+            text = "Отметки сохраняются в локальной базе данных и остаются после закрытия приложения.",
             background = SoftGreen
         )
     }
 }
 
 @Composable
-internal fun QuizScreen() {
+internal fun QuizScreen(questions: List<QuizQuestion>) {
+    if (questions.isEmpty()) {
+        Column(modifier = Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Text("Вопросы загружаются…", color = MutedText)
+        }
+        return
+    }
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var score by rememberSaveable { mutableIntStateOf(0) }
@@ -484,7 +497,7 @@ internal fun QuizScreen() {
                 ) {
                     Text("🏁", fontSize = 42.sp)
                     Text("Тест завершён", color = DarkText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("$score из ${quizQuestions.size}", color = PrimaryBlue, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text("$score из ${questions.size}", color = PrimaryBlue, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "Повторяйте материалы и разбирайте сложные моменты с инструктором.",
                         color = MutedText,
@@ -507,14 +520,14 @@ internal fun QuizScreen() {
                 }
             }
         } else {
-            val question = quizQuestions[questionIndex]
+            val question = questions[questionIndex]
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Вопрос ${questionIndex + 1} из ${quizQuestions.size}", color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Вопрос ${questionIndex + 1} из ${questions.size}", color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 Text("Счёт: $score", color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
             LinearProgressIndicator(
-                progress = (questionIndex + 1).toFloat() / quizQuestions.size.toFloat(),
+                progress = (questionIndex + 1).toFloat() / questions.size.toFloat(),
                 modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
                 color = PrimaryBlue,
                 trackColor = SoftBlue
@@ -561,7 +574,7 @@ internal fun QuizScreen() {
                     if (!answerChecked) {
                         if (selectedAnswer == question.correctAnswerIndex) score += 1
                         answerChecked = true
-                    } else if (questionIndex == quizQuestions.lastIndex) {
+                    } else if (questionIndex == questions.lastIndex) {
                         finished = true
                     } else {
                         questionIndex += 1
@@ -576,7 +589,7 @@ internal fun QuizScreen() {
                 Text(
                     when {
                         !answerChecked -> "Проверить ответ"
-                        questionIndex == quizQuestions.lastIndex -> "Посмотреть результат"
+                        questionIndex == questions.lastIndex -> "Посмотреть результат"
                         else -> "Следующий вопрос"
                     }
                 )

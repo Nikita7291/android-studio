@@ -1,7 +1,11 @@
 package ru.nikita.autoexam.data
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "driving_exercises")
 data class DrivingExercise(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val title: String,
     val icon: String,
     val duration: String,
@@ -12,11 +16,20 @@ data class DrivingExercise(
     val tip: String
 )
 
+@Entity(tableName = "quiz_questions")
 data class QuizQuestion(
     val question: String,
     val answers: List<String>,
     val correctAnswerIndex: Int,
-    val explanation: String
+    val explanation: String,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0
+)
+
+@Entity(tableName = "checklist_items")
+data class ChecklistItem(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val title: String,
+    val isChecked: Boolean = false
 )
 
 val drivingExercises = listOf(

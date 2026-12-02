@@ -11,10 +11,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -25,14 +30,21 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import kotlinx.coroutines.launch
 import ru.nikita.autoexam.ChecklistScreen
+import ru.nikita.autoexam.DataManagementScreen
 import ru.nikita.autoexam.ExerciseDetailScreen
 import ru.nikita.autoexam.ExerciseListScreen
 import ru.nikita.autoexam.HomeScreen
 import ru.nikita.autoexam.QuizScreen
-import ru.nikita.autoexam.data.drivingExercises
+import ru.nikita.autoexam.SettingsScreen
+import ru.nikita.autoexam.data.DrivingRepository
+import ru.nikita.autoexam.data.local.AppDatabase
+import ru.nikita.autoexam.settings.UserPreferences
 
 private const val EXERCISE_DETAIL_ROUTE = "exercise/{exerciseId}"
+private const val DATA_ROUTE = "data-management"
+private const val SETTINGS_ROUTE = "settings"
 
 private enum class AppTab(
     val route: String,
@@ -47,6 +59,20 @@ private enum class AppTab(
 
 @Composable
 internal fun AppNavigation() {
+    val context = LocalContext.current.applicationContext
+    val database = remember(context) { AppDatabase.getInstance(context) }
+    val repository = remember(database) { DrivingRepository(database) }
+    val preferences = remember(context) { UserPreferences(context) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(repository) {
+        repository.initialize()
+    }
+
+    val exercises by repository.observeExercises().collectAsState(initial = emptyList())
+    val questions by repository.observeQuestions().collectAsState(initial = emptyList())
+    val checklistItems by repository.observeChecklist().collectAsState(initial = emptyList())
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -75,69 +101,65 @@ internal fun AppNavigation() {
         }
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            NavHost(
-                navController = navController,
-                startDestination = AppTab.HOME.route
-            ) {
+            NavHost(navController = navController, startDestination = AppTab.HOME.route) {
                 composable(AppTab.HOME.route) {
                     HomeScreen(
-                        onOpenExercises = {
-                            navController.navigateToTab(AppTab.EXERCISES.route)
-                        },
-                        onOpenChecklist = {
-                            navController.navigateToTab(AppTab.CHECKLIST.route)
-                        },
-                        onOpenQuiz = {
-                            navController.navigateToTab(AppTab.QUIZ.route)
-                        },
-                        onOpenExercise = { exerciseId ->
-                            navController.navigate("exercise/$exerciseId")
-                        }
+                        onOpenExercises = { navController.navigateToTab(AppTab.EXERCISES.route) },
+                        onOpenChecklist = { navController.navigateToTab(AppTab.CHECKLIST.route) },
+                        onOpenQuiz = { navController.navigateToTab(AppTab.QUIZ.route) },
+                        onOpenExercise = { exerciseId -> navController.navigate("exercise/$exerciseId") },
+                        onOpenDataManagement = { navController.navigate(DATA_ROUTE) },
+                        onOpenSettings = { navController.navigate(SETTINGS_ROUTE) }
                     )
                 }
 
                 composable(AppTab.EXERCISES.route) {
                     ExerciseListScreen(
-                        onOpenExercise = { exerciseId ->
-                            navController.navigate("exercise/$exerciseId")
-                        }
+                        exercises = exercises,
+                        onOpenExercise = { exerciseId -> navController.navigate("exercise/$exerciseId") }
                     )
                 }
 
                 composable(AppTab.CHECKLIST.route) {
-                    ChecklistScreen()
+                    ChecklistScreen(
+                        items = checklistItems,
+                        onCheckedChange = { item, checked ->
+                            scope.launch { repository.updateChecklistItem(item.copy(isChecked = checked)) }
+                        }
+                    )
                 }
 
                 composable(AppTab.QUIZ.route) {
-                    QuizScreen()
+                    QuizScreen(questions = questions)
+                }
+
+                composable(DATA_ROUTE) {
+                    DataManagementScreen(
+                        exercises = exercises,
+                        questions = questions,
+                        checklistItems = checklistItems,
+                        repository = repository
+                    )
+                }
+
+                composable(SETTINGS_ROUTE) {
+                    SettingsScreen(preferences = preferences)
                 }
 
                 composable(
                     route = EXERCISE_DETAIL_ROUTE,
-                    arguments = listOf(
-                        navArgument("exerciseId") {
-                            type = NavType.IntType
-                        }
-                    )
+                    arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })
                 ) { entry ->
                     val exerciseId = entry.arguments?.getInt("exerciseId")
-                    val exercise = drivingExercises.firstOrNull { it.id == exerciseId }
+                    val exercise = exercises.firstOrNull { it.id == exerciseId }
 
                     if (exercise != null) {
-                        ExerciseDetailScreen(
-                            exercise = exercise,
-                            onBack = { navController.popBackStack() }
-                        )
+                        ExerciseDetailScreen(exercise = exercise, onBack = { navController.popBackStack() })
                     } else {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text("Упражнение не найдено")
                         }
                     }
