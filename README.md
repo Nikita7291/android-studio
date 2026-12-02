@@ -19,10 +19,18 @@
 - Платформа: Android
 - Язык: Kotlin 2.0.21
 - Интерфейс: Jetpack Compose и Material 3
+- Навигация: Navigation Compose (`NavHost`, `NavController`)
 - Среда разработки: Android Studio
 - Android SDK: минимальная версия API 24 (Android 7.0), целевая версия API 34
 - Android Gradle Plugin: 8.7.3
 - Gradle: 8.9
+
+## Архитектура
+
+- **MainActivity** отвечает за запуск приложения и применение общей темы.
+- **navigation/AppNavigation.kt** содержит граф навигации, маршруты экранов и нижнюю панель разделов.
+- **data/DrivingData.kt** хранит модели и учебные данные приложения.
+- Экраны интерфейса реализованы отдельными Compose-функциями и подключаются к графу через события навигации.
 
 ## Структура проекта
 
@@ -32,6 +40,7 @@ PrakticheskiyEkzamen/
 │   ├── src/main/
 │   │   ├── java/ru/nikita/autoexam/
 │   │   │   ├── MainActivity.kt
+│   │   │   ├── navigation/AppNavigation.kt
 │   │   │   └── data/DrivingData.kt
 │   │   ├── res/drawable/ic_launcher.xml
 │   │   ├── res/values/styles.xml

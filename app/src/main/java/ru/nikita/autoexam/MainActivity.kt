@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,12 +30,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Divider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
@@ -55,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.nikita.autoexam.navigation.AppNavigation
 import ru.nikita.autoexam.data.DrivingExercise
 import ru.nikita.autoexam.data.drivingExercises
 import ru.nikita.autoexam.data.preDriveChecklist
@@ -73,7 +69,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AutoExamTheme {
-                AutoExamApp()
+                AppNavigation()
             }
         }
     }
@@ -94,69 +90,8 @@ private fun AutoExamTheme(content: @Composable () -> Unit) {
     )
 }
 
-private enum class AppTab(val title: String, val icon: String) {
-    HOME("Главная", "⌂"),
-    EXERCISES("Упражнения", "🚘"),
-    CHECKLIST("Памятка", "✓"),
-    QUIZ("Тест", "? ")
-}
-
 @Composable
-private fun AutoExamApp() {
-    var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
-    var selectedExerciseId by rememberSaveable { mutableIntStateOf(-1) }
-    val selectedExercise = drivingExercises.firstOrNull { it.id == selectedExerciseId }
-
-    Scaffold(
-        containerColor = AppBackground,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (selectedExercise == null) {
-                NavigationBar(containerColor = Color.White) {
-                    AppTab.values().forEach { tab ->
-                        NavigationBarItem(
-                            selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
-                            icon = { Text(tab.icon, fontSize = 19.sp) },
-                            label = { Text(tab.title, fontSize = 10.sp) }
-                        )
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = AppBackground
-        ) {
-            if (selectedExercise != null) {
-                ExerciseDetailScreen(
-                    exercise = selectedExercise,
-                    onBack = { selectedExerciseId = -1 }
-                )
-            } else {
-                when (selectedTab) {
-                    AppTab.HOME -> HomeScreen(
-                        onOpenExercises = { selectedTab = AppTab.EXERCISES },
-                        onOpenChecklist = { selectedTab = AppTab.CHECKLIST },
-                        onOpenQuiz = { selectedTab = AppTab.QUIZ },
-                        onOpenExercise = { selectedExerciseId = it }
-                    )
-                    AppTab.EXERCISES -> ExerciseListScreen(
-                        onOpenExercise = { selectedExerciseId = it }
-                    )
-                    AppTab.CHECKLIST -> ChecklistScreen()
-                    AppTab.QUIZ -> QuizScreen()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen(
+internal fun HomeScreen(
     onOpenExercises: () -> Unit,
     onOpenChecklist: () -> Unit,
     onOpenQuiz: () -> Unit,
@@ -322,7 +257,7 @@ private fun ActionCard(icon: String, title: String, subtitle: String, onClick: (
 }
 
 @Composable
-private fun ExerciseListScreen(onOpenExercise: (Int) -> Unit) {
+internal fun ExerciseListScreen(onOpenExercise: (Int) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
             Text("ТРЕНИРОВКА", color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
@@ -376,7 +311,7 @@ private fun ExerciseListCard(exercise: DrivingExercise, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit) {
+internal fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -385,7 +320,7 @@ private fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit) 
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text("←  Все упражнения", color = PrimaryBlue, fontWeight = FontWeight.SemiBold)
+            Text("←  Назад", color = PrimaryBlue, fontWeight = FontWeight.SemiBold)
         }
         Text(exercise.icon, fontSize = 34.sp)
         Text(exercise.title, color = DarkText, fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
@@ -450,7 +385,7 @@ private fun InfoPanel(title: String, text: String, background: Color) {
 }
 
 @Composable
-private fun ChecklistScreen() {
+internal fun ChecklistScreen() {
     var checkedItems by rememberSaveable { mutableStateOf(setOf<Int>()) }
     val progress = checkedItems.size.toFloat() / preDriveChecklist.size.toFloat()
 
@@ -525,7 +460,7 @@ private fun ChecklistScreen() {
 }
 
 @Composable
-private fun QuizScreen() {
+internal fun QuizScreen() {
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableIntStateOf(-1) }
     var score by rememberSaveable { mutableIntStateOf(0) }
