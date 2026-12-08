@@ -1,8 +1,13 @@
 package ru.nikita.autoexam
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +56,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.nikita.autoexam.navigation.AppNavigation
+import ru.nikita.autoexam.notifications.NotificationHelper
+import ru.nikita.autoexam.settings.UserPreferences
 import ru.nikita.autoexam.data.ChecklistItem
 import ru.nikita.autoexam.data.DrivingExercise
 import ru.nikita.autoexam.data.QuizQuestion
@@ -64,12 +71,43 @@ private val SoftGreen = Color(0xFFE8F6EF)
 private val SoftOrange = Color(0xFFFFF2E2)
 
 class MainActivity : ComponentActivity() {
+    private lateinit var userPreferences: UserPreferences
+    private var pendingQuizResult: Pair<Int, Int>? = null
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val result = pendingQuizResult
+            pendingQuizResult = null
+            if (granted && result != null && userPreferences.notificationsEnabled) {
+                NotificationHelper.showQuizResult(this, result.first, result.second)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        userPreferences = UserPreferences(this)
+        NotificationHelper.createChannel(this)
+
         setContent {
             AutoExamTheme {
-                AppNavigation()
+                AppNavigation(onQuizCompleted = ::showQuizCompletedNotification)
             }
+        }
+    }
+
+    private fun showQuizCompletedNotification(score: Int, total: Int) {
+        if (!userPreferences.notificationsEnabled) return
+
+        NotificationHelper.createChannel(this)
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingQuizResult = score to total
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            NotificationHelper.showQuizResult(this, score, total)
         }
     }
 }
@@ -96,7 +134,8 @@ internal fun HomeScreen(
     onOpenQuiz: () -> Unit,
     onOpenExercise: (Int) -> Unit,
     onOpenDataManagement: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenWeather: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -186,6 +225,12 @@ internal fun HomeScreen(
             onClick = onOpenQuiz
         )
 
+        ActionCard(
+            icon = "🌦️",
+            title = "Погода для поездки",
+            subtitle = "Текущие условия и рекомендации водителю",
+            onClick = onOpenWeather
+        )
         ActionCard(
             icon = "🗂️",
             title = "Управление данными",
@@ -467,7 +512,7 @@ internal fun ChecklistScreen(
 }
 
 @Composable
-internal fun QuizScreen(questions: List<QuizQuestion>) {
+internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, Int) -> Unit) {
     if (questions.isEmpty()) {
         Column(modifier = Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
             Text("Вопросы загружаются…", color = MutedText)
@@ -576,6 +621,7 @@ internal fun QuizScreen(questions: List<QuizQuestion>) {
                         answerChecked = true
                     } else if (questionIndex == questions.lastIndex) {
                         finished = true
+                        onQuizCompleted(score, questions.size)
                     } else {
                         questionIndex += 1
                         selectedAnswer = -1

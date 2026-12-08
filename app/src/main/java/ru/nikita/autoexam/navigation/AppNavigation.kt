@@ -38,6 +38,7 @@ import ru.nikita.autoexam.ExerciseListScreen
 import ru.nikita.autoexam.HomeScreen
 import ru.nikita.autoexam.QuizScreen
 import ru.nikita.autoexam.SettingsScreen
+import ru.nikita.autoexam.WeatherScreen
 import ru.nikita.autoexam.data.DrivingRepository
 import ru.nikita.autoexam.data.local.AppDatabase
 import ru.nikita.autoexam.settings.UserPreferences
@@ -54,11 +55,12 @@ private enum class AppTab(
     HOME("home", "Главная", "⌂"),
     EXERCISES("exercises", "Упражнения", "🚘"),
     CHECKLIST("checklist", "Памятка", "✓"),
-    QUIZ("quiz", "Тест", "?")
+    QUIZ("quiz", "Тест", "?"),
+    WEATHER("weather", "Погода", "☀")
 }
 
 @Composable
-internal fun AppNavigation() {
+internal fun AppNavigation(onQuizCompleted: (Int, Int) -> Unit) {
     val context = LocalContext.current.applicationContext
     val database = remember(context) { AppDatabase.getInstance(context) }
     val repository = remember(database) { DrivingRepository(database) }
@@ -112,7 +114,8 @@ internal fun AppNavigation() {
                         onOpenQuiz = { navController.navigateToTab(AppTab.QUIZ.route) },
                         onOpenExercise = { exerciseId -> navController.navigate("exercise/$exerciseId") },
                         onOpenDataManagement = { navController.navigate(DATA_ROUTE) },
-                        onOpenSettings = { navController.navigate(SETTINGS_ROUTE) }
+                        onOpenSettings = { navController.navigate(SETTINGS_ROUTE) },
+                        onOpenWeather = { navController.navigateToTab(AppTab.WEATHER.route) }
                     )
                 }
 
@@ -133,7 +136,11 @@ internal fun AppNavigation() {
                 }
 
                 composable(AppTab.QUIZ.route) {
-                    QuizScreen(questions = questions)
+                    QuizScreen(questions = questions, onQuizCompleted = onQuizCompleted)
+                }
+
+                composable(AppTab.WEATHER.route) {
+                    WeatherScreen()
                 }
 
                 composable(DATA_ROUTE) {
