@@ -55,6 +55,8 @@ PrakticheskiyEkzamen/
 │   ├── src/main/
 │   │   ├── java/ru/nikita/autoexam/
 │   │   │   ├── MainActivity.kt
+│   │   │   ├── ExerciseMedia.kt
+│   │   │   ├── WeatherScreen.kt
 │   │   │   ├── WeatherScreen.kt
 │   │   │   ├── ExerciseMedia.kt
 │   │   │   ├── navigation/AppNavigation.kt
@@ -68,6 +70,10 @@ PrakticheskiyEkzamen/
 │   │   │   ├── settings/UserPreferences.kt
 │   │   │   └── DataManagementScreen.kt
 │   │   ├── res/drawable/ic_launcher.xml
+│   │   ├── res/drawable/ic_launcher_foreground.xml
+│   │   ├── res/mipmap-anydpi-v26/ic_launcher.xml
+│   │   ├── res/values/strings.xml
+│   │   ├── res/values/colors.xml
 │   │   ├── res/xml/file_paths.xml
 │   │   ├── res/values/styles.xml
 │   │   └── AndroidManifest.xml
