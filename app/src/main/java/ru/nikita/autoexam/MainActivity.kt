@@ -387,6 +387,9 @@ internal fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit)
         Text(exercise.title, color = DarkText, fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
         Text(exercise.description, color = MutedText, fontSize = 14.sp, lineHeight = 21.sp)
         InfoPanel(title = "Цель упражнения", text = exercise.goal, background = SoftBlue)
+        if (exercise.id == 1) {
+            ParkingManeuverAnimation()
+        }
         SectionHeading("Порядок выполнения", "Учебный алгоритм для разбора с инструктором")
         exercise.steps.forEachIndexed { index, step ->
             StepCard(number = index + 1, text = step)
@@ -397,6 +400,7 @@ internal fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit)
             background = SoftOrange
         )
         InfoPanel(title = "Полезный совет", text = exercise.tip, background = SoftGreen)
+        ExercisePhotoSection(exerciseId = exercise.id)
         Text(
             "Важно: конкретные требования и порядок выполнения упражнений уточняйте у инструктора и по актуальным материалам автошколы.",
             color = MutedText,
