@@ -1,9 +1,11 @@
 package ru.nikita.autoexam.data
 
+import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import ru.nikita.autoexam.data.local.AppDatabase
 
-class DrivingRepository(private val database: AppDatabase) {
+class DrivingRepository(private val database: AppDatabase, context: Context) {
+    private val appContext = context.applicationContext
     fun observeExercises(): Flow<List<DrivingExercise>> = database.exerciseDao().observeAll()
     fun observeQuestions(): Flow<List<QuizQuestion>> = database.quizQuestionDao().observeAll()
     fun observeChecklist(): Flow<List<ChecklistItem>> = database.checklistDao().observeAll()
@@ -14,9 +16,9 @@ class DrivingRepository(private val database: AppDatabase) {
         val noChecklistItems = database.checklistDao().count() == 0
 
         if (noExercises && noQuestions && noChecklistItems) {
-            database.exerciseDao().insertAll(drivingExercises)
-            database.quizQuestionDao().insertAll(quizQuestions)
-            database.checklistDao().insertAll(preDriveChecklist.map { ChecklistItem(title = it) })
+            database.exerciseDao().insertAll(drivingExercises(appContext))
+            database.quizQuestionDao().insertAll(quizQuestions(appContext))
+            database.checklistDao().insertAll(preDriveChecklist(appContext).map { ChecklistItem(title = it) })
         }
     }
 

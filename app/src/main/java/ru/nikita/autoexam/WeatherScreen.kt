@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import ru.nikita.autoexam.data.DrivingWeather
@@ -46,7 +48,9 @@ internal fun WeatherScreen() {
     var weather by remember { mutableStateOf<DrivingWeather?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    val repository = remember { WeatherRepository() }
+    val context = LocalContext.current
+    val loadErrorFallback = stringResource(R.string.txt_ne_udalos_zagruzit_pogodu_proverte_podklyuchenie_k_internetu)
+    val repository = remember { WeatherRepository(context) }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -54,19 +58,19 @@ internal fun WeatherScreen() {
             .padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("ПОГОДА ДЛЯ ПОЕЗДКИ", color = WeatherBlue, fontSize = 11.sp,
+        Text(stringResource(R.string.txt_pogoda_dlya_poezdki_2), color = WeatherBlue, fontSize = 11.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-        Text("Проверьте условия перед занятием", color = MaterialTheme.colorScheme.onSurface,
+        Text(stringResource(R.string.txt_proverte_usloviya_pered_zanyatiem), color = MaterialTheme.colorScheme.onSurface,
             fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold)
-        Text("Укажите город, чтобы получить текущую погоду и рекомендации для водителя.",
+        Text(stringResource(R.string.txt_ukazhite_gorod_chtoby_poluchit_tekuschuyu),
             color = WeatherMuted, fontSize = 14.sp, lineHeight = 20.sp)
 
         OutlinedTextField(
             value = city,
             onValueChange = { city = it; errorMessage = null },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Город") },
-            placeholder = { Text("Например, Орёл") },
+            label = { Text(stringResource(R.string.txt_gorod)) },
+            placeholder = { Text(stringResource(R.string.txt_naprimer_orel)) },
             singleLine = true,
             enabled = !isLoading
         )
@@ -81,7 +85,7 @@ internal fun WeatherScreen() {
                         throw error
                     } catch (error: Exception) {
                         errorMessage = error.message
-                            ?: "Не удалось загрузить погоду. Проверьте подключение к интернету."
+                            ?: loadErrorFallback
                     } finally {
                         isLoading = false
                     }
@@ -95,7 +99,7 @@ internal fun WeatherScreen() {
                 CircularProgressIndicator(modifier = Modifier.height(20.dp),
                     color = Color.White, strokeWidth = 2.dp)
             } else {
-                Text("Загрузить погоду")
+                Text(stringResource(R.string.txt_zagruzit_pogodu))
             }
         }
 
@@ -110,7 +114,7 @@ internal fun WeatherScreen() {
         weather?.let { WeatherResultCard(it) }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Данные предоставляются Open-Meteo. Прогноз является справочной информацией и не заменяет оценку реальной дорожной обстановки.",
+            stringResource(R.string.txt_dannye_predostavlyayutsya_open_meteo_progn),
             color = WeatherMuted, fontSize = 12.sp, lineHeight = 17.sp
         )
     }
@@ -120,15 +124,15 @@ internal fun WeatherScreen() {
 private fun WeatherResultCard(weather: DrivingWeather) {
     val advice = when {
         weather.weatherCode in 95..99 ->
-            "Гроза: по возможности перенесите поездку и следите за официальными предупреждениями."
+            stringResource(R.string.txt_groza_po_vozmozhnosti_perenesite_poezdku_i)
         weather.weatherCode in 45..48 ->
-            "Туман: снизьте скорость, увеличьте дистанцию и учитывайте ограниченную видимость."
+            stringResource(R.string.txt_tuman_snizte_skorost_uvelichte_distantsiyu)
         weather.weatherCode in 51..86 || weather.precipitation >= 0.1 ->
-            "Осадки: двигайтесь плавно, увеличьте дистанцию и избегайте резких манёвров."
+            stringResource(R.string.txt_osadki_dvigaites_plavno_uvelichte_distants)
         weather.windSpeed >= 40.0 ->
-            "Сильный ветер: крепче держите руль и будьте внимательны на открытых участках дороги."
+            stringResource(R.string.txt_silnyi_veter_krepche_derzhite_rul_i_budte)
         else ->
-            "По текущим погодным данным выраженных осадков не наблюдается. Перед выездом оцените обстановку на дороге."
+            stringResource(R.string.txt_po_tekuschim_pogodnym_dannym_vyrazhennyh_o)
     }
     val warning = weather.weatherCode in 45..99 ||
         weather.precipitation >= 0.1 || weather.windSpeed >= 40.0
@@ -144,15 +148,15 @@ private fun WeatherResultCard(weather: DrivingWeather) {
                     fontSize = 48.sp, fontWeight = FontWeight.Bold)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(weather.weatherCode.toWeatherDescription(), fontWeight = FontWeight.SemiBold)
-                    Text("Ощущается как ${weather.feelsLike.roundToInt()}°",
+                    Text(stringResource(R.string.weather_apparent_temperature, weather.feelsLike.roundToInt()),
                         color = WeatherMuted, fontSize = 13.sp)
                 }
             }
-            WeatherMetric("Влажность", "${weather.humidity}%")
-            WeatherMetric("Осадки", String.format("%.1f мм", weather.precipitation))
-            WeatherMetric("Ветер", "${weather.windSpeed.roundToInt()} км/ч")
+            WeatherMetric(stringResource(R.string.txt_vlazhnost), stringResource(R.string.weather_humidity_value, weather.humidity))
+            WeatherMetric(stringResource(R.string.txt_osadki), stringResource(R.string.weather_precipitation_value, weather.precipitation))
+            WeatherMetric(stringResource(R.string.txt_veter), stringResource(R.string.weather_wind_value, weather.windSpeed.roundToInt()))
             if (weather.observedAt.isNotBlank()) {
-                Text("Время данных: ${weather.observedAt.replace('T', ' ')}",
+                Text(stringResource(R.string.weather_data_time, weather.observedAt.replace('T', ' ')),
                     color = WeatherMuted, fontSize = 11.sp)
             }
             Card(colors = CardDefaults.cardColors(
@@ -160,7 +164,7 @@ private fun WeatherResultCard(weather: DrivingWeather) {
             ), shape = RoundedCornerShape(16.dp)) {
                 Column(modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Совет водителю", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.txt_sovet_voditelyu), fontWeight = FontWeight.Bold)
                     Text(advice, fontSize = 13.sp, lineHeight = 19.sp)
                 }
             }
@@ -178,19 +182,20 @@ private fun WeatherMetric(label: String, value: String) {
     }
 }
 
+@Composable
 private fun Int.toWeatherDescription(): String = when (this) {
-    0 -> "Ясно"
-    1 -> "Преимущественно ясно"
-    2 -> "Переменная облачность"
-    3 -> "Пасмурно"
-    45, 48 -> "Туман"
-    in 51..55 -> "Морось"
-    in 56..57 -> "Ледяная морось"
-    in 61..65 -> "Дождь"
-    in 66..67 -> "Ледяной дождь"
-    in 71..77 -> "Снег"
-    in 80..82 -> "Ливневые осадки"
-    in 85..86 -> "Снегопад"
-    in 95..99 -> "Гроза"
-    else -> "Переменная погода"
+    0 -> stringResource(R.string.txt_yasno)
+    1 -> stringResource(R.string.txt_preimuschestvenno_yasno)
+    2 -> stringResource(R.string.txt_peremennaya_oblachnost)
+    3 -> stringResource(R.string.txt_pasmurno)
+    45, 48 -> stringResource(R.string.txt_tuman)
+    in 51..55 -> stringResource(R.string.txt_moros)
+    in 56..57 -> stringResource(R.string.txt_ledyanaya_moros)
+    in 61..65 -> stringResource(R.string.txt_dozhd)
+    in 66..67 -> stringResource(R.string.txt_ledyanoi_dozhd)
+    in 71..77 -> stringResource(R.string.txt_sneg)
+    in 80..82 -> stringResource(R.string.txt_livnevye_osadki)
+    in 85..86 -> stringResource(R.string.txt_snegopad)
+    in 95..99 -> stringResource(R.string.txt_groza)
+    else -> stringResource(R.string.txt_peremennaya_pogoda)
 }

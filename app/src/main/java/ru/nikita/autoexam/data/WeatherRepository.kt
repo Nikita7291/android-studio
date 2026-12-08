@@ -1,5 +1,7 @@
 package ru.nikita.autoexam.data
 
+import android.content.Context
+import ru.nikita.autoexam.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -21,16 +23,17 @@ data class DrivingWeather(
     val observedAt: String
 )
 
-class WeatherRepository {
+class WeatherRepository(context: Context) {
+    private val appContext = context.applicationContext
     suspend fun getCurrentWeather(city: String): DrivingWeather = withContext(Dispatchers.IO) {
-        require(city.isNotBlank()) { "Введите название города." }
+        require(city.isNotBlank()) { appContext.getString(R.string.txt_vvedite_nazvanie_goroda) }
 
         val encodedCity = URLEncoder.encode(city.trim(), "UTF-8")
         val geocodingUrl = "https://geocoding-api.open-meteo.com/v1/search" +
             "?name=$encodedCity&count=1&language=ru&format=json"
         val geocoding = getJson(geocodingUrl)
         val location = geocoding.optJSONArray("results")?.optJSONObject(0)
-            ?: throw IllegalArgumentException("Город не найден. Проверьте название и попробуйте ещё раз.")
+            ?: throw IllegalArgumentException(appContext.getString(R.string.txt_gorod_ne_naiden_proverte_nazvanie_i_poprobuite_esche_raz))
 
         val latitude = location.getDouble("latitude")
         val longitude = location.getDouble("longitude")
@@ -47,7 +50,7 @@ class WeatherRepository {
         )
         val forecast = getJson(forecastUrl)
         val current = forecast.optJSONObject("current")
-            ?: throw IOException("Сервис не вернул текущие погодные условия.")
+            ?: throw IOException(appContext.getString(R.string.txt_servis_ne_vernul_tekuschie_pogodnye_usloviya))
 
         DrivingWeather(
             city = cityName,
@@ -73,7 +76,7 @@ class WeatherRepository {
             val stream = if (statusCode in 200..299) connection.inputStream else connection.errorStream
             val response = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             if (statusCode !in 200..299) {
-                throw IOException("Ошибка сервиса погоды (HTTP $statusCode).")
+                throw IOException(appContext.getString(R.string.weather_http_error, statusCode))
             }
             return JSONObject(response)
         } finally {

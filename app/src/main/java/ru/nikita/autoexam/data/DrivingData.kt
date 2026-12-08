@@ -1,5 +1,8 @@
 package ru.nikita.autoexam.data
 
+import android.content.Context
+import ru.nikita.autoexam.R
+
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -32,179 +35,179 @@ data class ChecklistItem(
     val isChecked: Boolean = false
 )
 
-val drivingExercises = listOf(
+fun drivingExercises(context: Context) = listOf(
     DrivingExercise(
         id = 1,
-        title = "Параллельная парковка",
+        title = context.getString(R.string.txt_parallelnaya_parkovka),
         icon = "🅿️",
-        duration = "5–7 минут на повторение",
-        description = "Тренировка парковки автомобиля задним ходом вдоль условного бордюра.",
-        goal = "Научиться контролировать траекторию и габариты автомобиля во время движения задним ходом.",
+        duration = context.getString(R.string.txt_5_7_minut_na_povtorenie),
+        description = context.getString(R.string.txt_trenirovka_parkovki_avtomobilya_zadnim_hod),
+        goal = context.getString(R.string.txt_nauchitsya_kontrolirovat_traektoriyu_i_gab),
         steps = listOf(
-            "Остановитесь в исходной позиции и убедитесь, что манёвр можно выполнить безопасно.",
-            "Включите указатель поворота, если этого требует направление манёвра, и начните движение на малой скорости.",
-            "Контролируйте положение автомобиля по зеркалам и через обзор вокруг машины.",
-            "Плавно корректируйте траекторию рулём, не торопитесь и следите за расстоянием до ограничителей.",
-            "После завершения манёвра остановитесь и зафиксируйте автомобиль согласно указаниям инструктора."
+            context.getString(R.string.txt_ostanovites_v_ishodnoi_pozitsii_i_ubedites),
+            context.getString(R.string.txt_vklyuchite_ukazatel_povorota_esli_etogo_tr),
+            context.getString(R.string.txt_kontroliruite_polozhenie_avtomobilya_po_ze),
+            context.getString(R.string.txt_plavno_korrektiruite_traektoriyu_rulem_ne),
+            context.getString(R.string.txt_posle_zaversheniya_manevra_ostanovites_i_z)
         ),
         mistakes = listOf(
-            "Слишком высокая скорость при движении задним ходом.",
-            "Контроль только по одному зеркалу.",
-            "Резкие движения рулём и поздняя коррекция траектории.",
-            "Начало манёвра без оценки окружающей обстановки."
+            context.getString(R.string.txt_slishkom_vysokaya_skorost_pri_dvizhenii_za),
+            context.getString(R.string.txt_kontrol_tolko_po_odnomu_zerkalu),
+            context.getString(R.string.txt_rezkie_dvizheniya_rulem_i_pozdnyaya_korrek),
+            context.getString(R.string.txt_nachalo_manevra_bez_otsenki_okruzhayuschei)
         ),
-        tip = "Отрабатывайте упражнение медленно. Важнее постоянный контроль обстановки, чем скорость выполнения."
+        tip = context.getString(R.string.txt_otrabatyvaite_uprazhnenie_medlenno_vazhnee)
     ),
     DrivingExercise(
         id = 2,
-        title = "Заезд в бокс задним ходом",
-        icon = "🚗",
-        duration = "5–7 минут на повторение",
-        description = "Упражнение на точное позиционирование автомобиля при въезде задним ходом в ограниченное пространство.",
-        goal = "Научиться выбирать траекторию въезда и контролировать боковые интервалы.",
+        title = context.getString(R.string.txt_zaezd_v_boks_zadnim_hodom),
+        icon = context.getString(R.string.txt_icon_car),
+        duration = context.getString(R.string.txt_5_7_minut_na_povtorenie),
+        description = context.getString(R.string.txt_uprazhnenie_na_tochnoe_pozitsionirovanie_a),
+        goal = context.getString(R.string.txt_nauchitsya_vybirat_traektoriyu_vezda_i_kon),
         steps = listOf(
-            "Остановитесь перед началом упражнения и осмотрите пространство вокруг автомобиля.",
-            "Выберите исходное положение, предусмотренное разметкой и заданием инструктора.",
-            "Включите передачу заднего хода и перемещайтесь плавно, постоянно контролируя зеркала и пространство вокруг.",
-            "При необходимости остановитесь и скорректируйте положение автомобиля безопасным способом.",
-            "Завершите въезд без контакта с ограничителями и остановитесь в заданной зоне."
+            context.getString(R.string.txt_ostanovites_pered_nachalom_uprazhneniya_i),
+            context.getString(R.string.txt_vyberite_ishodnoe_polozhenie_predusmotrenn),
+            context.getString(R.string.txt_vklyuchite_peredachu_zadnego_hoda_i_pereme),
+            context.getString(R.string.txt_pri_neobhodimosti_ostanovites_i_skorrektir),
+            context.getString(R.string.txt_zavershite_vezd_bez_kontakta_s_ogranichite)
         ),
         mistakes = listOf(
-            "Неправильный выбор исходного положения.",
-            "Попытка выполнить весь манёвр без промежуточного контроля.",
-            "Игнорирование слепых зон и препятствий рядом с автомобилем.",
-            "Слишком поздняя остановка для коррекции."
+            context.getString(R.string.txt_nepravilnyi_vybor_ishodnogo_polozheniya),
+            context.getString(R.string.txt_popytka_vypolnit_ves_manevr_bez_promezhuto),
+            context.getString(R.string.txt_ignorirovanie_slepyh_zon_i_prepyatstvii_ry),
+            context.getString(R.string.txt_slishkom_pozdnyaya_ostanovka_dlya_korrekts)
         ),
-        tip = "Перед началом движения мысленно представьте траекторию. При потере ориентира остановитесь и оцените положение заново."
+        tip = context.getString(R.string.txt_pered_nachalom_dvizheniya_myslenno_predsta)
     ),
     DrivingExercise(
         id = 3,
-        title = "Разворот в ограниченном пространстве",
-        icon = "↩️",
-        duration = "4–6 минут на повторение",
-        description = "Отработка разворота с использованием доступного пространства и контролем положения автомобиля.",
-        goal = "Планировать манёвр заранее и выполнять необходимые переключения передач без спешки.",
+        title = context.getString(R.string.txt_razvorot_v_ogranichennom_prostranstve),
+        icon = context.getString(R.string.txt_icon_turn_back),
+        duration = context.getString(R.string.txt_4_6_minut_na_povtorenie),
+        description = context.getString(R.string.txt_otrabotka_razvorota_s_ispolzovaniem_dostup),
+        goal = context.getString(R.string.txt_planirovat_manevr_zaranee_i_vypolnyat_neob),
         steps = listOf(
-            "Оцените ширину доступного пространства и убедитесь в отсутствии препятствий.",
-            "Подъезжайте к началу манёвра на небольшой скорости.",
-            "Выполняйте повороты и остановки в соответствии с выбранной траекторией и указаниями инструктора.",
-            "Перед каждым изменением направления движения проверяйте обстановку вокруг автомобиля.",
-            "После разворота выровняйте автомобиль и остановитесь в предусмотренном месте."
+            context.getString(R.string.txt_otsenite_shirinu_dostupnogo_prostranstva_i),
+            context.getString(R.string.txt_podezzhaite_k_nachalu_manevra_na_nebolshoi),
+            context.getString(R.string.txt_vypolnyaite_povoroty_i_ostanovki_v_sootvet),
+            context.getString(R.string.txt_pered_kazhdym_izmeneniem_napravleniya_dviz),
+            context.getString(R.string.txt_posle_razvorota_vyrovnyaite_avtomobil_i_os)
         ),
         mistakes = listOf(
-            "Начало разворота без оценки свободного пространства.",
-            "Забытые проверки перед сменой направления движения.",
-            "Резкое отпускание сцепления или резкое нажатие на газ.",
-            "Потеря контроля над боковыми интервалами."
+            context.getString(R.string.txt_nachalo_razvorota_bez_otsenki_svobodnogo_p),
+            context.getString(R.string.txt_zabytye_proverki_pered_smenoi_napravleniya),
+            context.getString(R.string.txt_rezkoe_otpuskanie_stsepleniya_ili_rezkoe_n),
+            context.getString(R.string.txt_poterya_kontrolya_nad_bokovymi_intervalami)
         ),
-        tip = "Разделяйте упражнение на короткие этапы: оценка пространства, движение, остановка, повторная проверка."
+        tip = context.getString(R.string.txt_razdelyaite_uprazhnenie_na_korotkie_etapy)
     ),
     DrivingExercise(
         id = 4,
-        title = "Начало движения на подъёме",
+        title = context.getString(R.string.txt_nachalo_dvizheniya_na_podeme),
         icon = "⛰️",
-        duration = "4–6 минут на повторение",
-        description = "Тренировка плавного начала движения на участке с уклоном.",
-        goal = "Научиться удерживать автомобиль и начинать движение без резкого отката и рывков.",
+        duration = context.getString(R.string.txt_4_6_minut_na_povtorenie),
+        description = context.getString(R.string.txt_trenirovka_plavnogo_nachala_dvizheniya_na),
+        goal = context.getString(R.string.txt_nauchitsya_uderzhivat_avtomobil_i_nachinat),
         steps = listOf(
-            "Остановите автомобиль на подъёме в месте, указанном инструктором.",
-            "Зафиксируйте автомобиль предусмотренным способом и подготовьте органы управления.",
-            "Проверьте дорожную обстановку и убедитесь, что начало движения безопасно.",
-            "Плавно подготовьте автомобиль к движению, согласуя работу педалей и снятие фиксации.",
-            "Начните движение без резкого ускорения и контролируйте дистанцию."
+            context.getString(R.string.txt_ostanovite_avtomobil_na_podeme_v_meste_uka),
+            context.getString(R.string.txt_zafiksiruite_avtomobil_predusmotrennym_spo),
+            context.getString(R.string.txt_proverte_dorozhnuyu_obstanovku_i_ubedites),
+            context.getString(R.string.txt_plavno_podgotovte_avtomobil_k_dvizheniyu_s),
+            context.getString(R.string.txt_nachnite_dvizhenie_bez_rezkogo_uskoreniya)
         ),
         mistakes = listOf(
-            "Слишком раннее снятие фиксации автомобиля.",
-            "Резкое нажатие на педаль акселератора.",
-            "Недостаточный контроль пространства позади автомобиля.",
-            "Спешка при согласовании педалей."
+            context.getString(R.string.txt_slishkom_rannee_snyatie_fiksatsii_avtomobi),
+            context.getString(R.string.txt_rezkoe_nazhatie_na_pedal_akseleratora),
+            context.getString(R.string.txt_nedostatochnyi_kontrol_prostranstva_pozadi),
+            context.getString(R.string.txt_speshka_pri_soglasovanii_pedalei)
         ),
-        tip = "Точную последовательность работы педалями отрабатывайте с инструктором на автомобиле вашей автошколы."
+        tip = context.getString(R.string.txt_tochnuyu_posledovatelnost_raboty_pedalyami)
     ),
     DrivingExercise(
         id = 5,
-        title = "Поворот на 90 градусов",
-        icon = "↪️",
-        duration = "3–5 минут на повторение",
-        description = "Маневрирование на повороте с ограниченными габаритами и соблюдением безопасной траектории.",
-        goal = "Правильно выбирать скорость и положение автомобиля перед поворотом.",
+        title = context.getString(R.string.txt_povorot_na_90_gradusov),
+        icon = context.getString(R.string.txt_icon_turn),
+        duration = context.getString(R.string.txt_3_5_minut_na_povtorenie),
+        description = context.getString(R.string.txt_manevrirovanie_na_povorote_s_ogranichennym),
+        goal = context.getString(R.string.txt_pravilno_vybirat_skorost_i_polozhenie_avto),
         steps = listOf(
-            "Заранее оцените направление поворота, ширину проезда и возможные препятствия.",
-            "Снизьте скорость до безопасной перед началом поворота.",
-            "Займите корректное положение на проезжей части с учётом разметки и указаний инструктора.",
-            "Плавно поверните рулевое колесо, контролируя переднюю и заднюю части автомобиля.",
-            "После поворота выровняйте автомобиль и продолжайте движение с безопасной скоростью."
+            context.getString(R.string.txt_zaranee_otsenite_napravlenie_povorota_shir),
+            context.getString(R.string.txt_snizte_skorost_do_bezopasnoi_pered_nachalo),
+            context.getString(R.string.txt_zaimite_korrektnoe_polozhenie_na_proezzhei),
+            context.getString(R.string.txt_plavno_povernite_rulevoe_koleso_kontroliru),
+            context.getString(R.string.txt_posle_povorota_vyrovnyaite_avtomobil_i_pro)
         ),
         mistakes = listOf(
-            "Слишком высокая скорость перед поворотом.",
-            "Неверная оценка габаритов автомобиля.",
-            "Резкий поворот руля.",
-            "Отсутствие контроля за обстановкой после завершения поворота."
+            context.getString(R.string.txt_slishkom_vysokaya_skorost_pered_povorotom),
+            context.getString(R.string.txt_nevernaya_otsenka_gabaritov_avtomobilya),
+            context.getString(R.string.txt_rezkii_povorot_rulya),
+            context.getString(R.string.txt_otsutstvie_kontrolya_za_obstanovkoi_posle)
         ),
-        tip = "Смотрите не только на капот, но и на направление дальнейшего движения. Руки и руль должны работать плавно."
+        tip = context.getString(R.string.txt_smotrite_ne_tolko_na_kapot_no_i_na_napravl)
     )
 )
 
-val preDriveChecklist = listOf(
-    "Настроить положение водительского сиденья",
-    "Настроить зеркала заднего вида",
-    "Проверить, что двери закрыты",
-    "Пристегнуть ремень безопасности",
-    "Проверить положение рычага коробки передач",
-    "Убедиться, что автомобиль готов к началу движения",
-    "Оценить обстановку вокруг автомобиля",
-    "Перед началом движения подать сигнал, если это необходимо"
+fun preDriveChecklist(context: Context) = listOf(
+    context.getString(R.string.txt_nastroit_polozhenie_voditelskogo_sidenya),
+    context.getString(R.string.txt_nastroit_zerkala_zadnego_vida),
+    context.getString(R.string.txt_proverit_chto_dveri_zakryty),
+    context.getString(R.string.txt_pristegnut_remen_bezopasnosti),
+    context.getString(R.string.txt_proverit_polozhenie_rychaga_korobki_pereda),
+    context.getString(R.string.txt_ubeditsya_chto_avtomobil_gotov_k_nachalu_d),
+    context.getString(R.string.txt_otsenit_obstanovku_vokrug_avtomobilya),
+    context.getString(R.string.txt_pered_nachalom_dvizheniya_podat_signal_esl)
 )
 
-val quizQuestions = listOf(
+fun quizQuestions(context: Context) = listOf(
     QuizQuestion(
-        question = "Что важно сделать до начала движения?",
+        question = context.getString(R.string.txt_chto_vazhno_sdelat_do_nachala_dvizheniya),
         answers = listOf(
-            "Настроить сиденье и зеркала, пристегнуться и оценить обстановку",
-            "Сразу нажать на газ",
-            "Включить аварийную сигнализацию в любой ситуации"
+            context.getString(R.string.txt_nastroit_sidene_i_zerkala_pristegnutsya_i),
+            context.getString(R.string.txt_srazu_nazhat_na_gaz),
+            context.getString(R.string.txt_vklyuchit_avariinuyu_signalizatsiyu_v_lyub)
         ),
         correctAnswerIndex = 0,
-        explanation = "Перед началом движения водитель должен подготовить рабочее место, пристегнуться и убедиться в безопасности манёвра."
+        explanation = context.getString(R.string.txt_pered_nachalom_dvizheniya_voditel_dolzhen)
     ),
     QuizQuestion(
-        question = "Для чего водитель использует указатель поворота?",
+        question = context.getString(R.string.txt_dlya_chego_voditel_ispolzuet_ukazatel_povo),
         answers = listOf(
-            "Чтобы получить преимущество перед другими участниками движения",
-            "Чтобы заранее сообщить другим о намерении изменить направление движения",
-            "Чтобы заменить проверку зеркал"
+            context.getString(R.string.txt_chtoby_poluchit_preimuschestvo_pered_drugi),
+            context.getString(R.string.txt_chtoby_zaranee_soobschit_drugim_o_namereni),
+            context.getString(R.string.txt_chtoby_zamenit_proverku_zerkal)
         ),
         correctAnswerIndex = 1,
-        explanation = "Указатель поворота предупреждает других участников о намерении водителя, но сам по себе не даёт преимущества."
+        explanation = context.getString(R.string.txt_ukazatel_povorota_preduprezhdaet_drugih_uc)
     ),
     QuizQuestion(
-        question = "На что нужно обращать внимание при движении задним ходом?",
+        question = context.getString(R.string.txt_na_chto_nuzhno_obraschat_vnimanie_pri_dviz),
         answers = listOf(
-            "Только на изображение в одном зеркале",
-            "Только на положение рулевого колеса",
-            "На обстановку вокруг автомобиля, зеркала и возможные слепые зоны"
+            context.getString(R.string.txt_tolko_na_izobrazhenie_v_odnom_zerkale),
+            context.getString(R.string.txt_tolko_na_polozhenie_rulevogo_kolesa),
+            context.getString(R.string.txt_na_obstanovku_vokrug_avtomobilya_zerkala_i)
         ),
         correctAnswerIndex = 2,
-        explanation = "При движении задним ходом важно постоянно контролировать пространство вокруг автомобиля и не полагаться только на одно зеркало."
+        explanation = context.getString(R.string.txt_pri_dvizhenii_zadnim_hodom_vazhno_postoyan)
     ),
     QuizQuestion(
-        question = "Что следует сделать, если во время манёвра вы потеряли ориентацию?",
+        question = context.getString(R.string.txt_chto_sleduet_sdelat_esli_vo_vremya_manevra),
         answers = listOf(
-            "Увеличить скорость, чтобы быстрее закончить",
-            "Остановиться, оценить положение автомобиля и продолжить только при безопасности",
-            "Продолжить движение наугад"
+            context.getString(R.string.txt_uvelichit_skorost_chtoby_bystree_zakonchit),
+            context.getString(R.string.txt_ostanovitsya_otsenit_polozhenie_avtomobily),
+            context.getString(R.string.txt_prodolzhit_dvizhenie_naugad)
         ),
         correctAnswerIndex = 1,
-        explanation = "Безопасная остановка позволяет заново оценить положение автомобиля и выбрать дальнейшие действия."
+        explanation = context.getString(R.string.txt_bezopasnaya_ostanovka_pozvolyaet_zanovo_ot)
     ),
     QuizQuestion(
-        question = "Как лучше отрабатывать парковку задним ходом?",
+        question = context.getString(R.string.txt_kak_luchshe_otrabatyvat_parkovku_zadnim_ho),
         answers = listOf(
-            "На небольшой скорости с постоянным контролем траектории",
-            "Как можно быстрее, чтобы сократить время манёвра",
-            "Не глядя в зеркала, ориентируясь только по памяти"
+            context.getString(R.string.txt_na_nebolshoi_skorosti_s_postoyannym_kontro),
+            context.getString(R.string.txt_kak_mozhno_bystree_chtoby_sokratit_vremya),
+            context.getString(R.string.txt_ne_glyadya_v_zerkala_orientiruyas_tolko_po)
         ),
         correctAnswerIndex = 0,
-        explanation = "Низкая скорость и постоянный контроль помогают точнее оценивать габариты и своевременно корректировать траекторию."
+        explanation = context.getString(R.string.txt_nizkaya_skorost_i_postoyannyi_kontrol_pomo)
     )
 )

@@ -39,6 +39,8 @@ import ru.nikita.autoexam.HomeScreen
 import ru.nikita.autoexam.QuizScreen
 import ru.nikita.autoexam.SettingsScreen
 import ru.nikita.autoexam.WeatherScreen
+import ru.nikita.autoexam.R
+import androidx.compose.ui.res.stringResource
 import ru.nikita.autoexam.data.DrivingRepository
 import ru.nikita.autoexam.data.local.AppDatabase
 import ru.nikita.autoexam.settings.UserPreferences
@@ -49,21 +51,21 @@ private const val SETTINGS_ROUTE = "settings"
 
 private enum class AppTab(
     val route: String,
-    val title: String,
-    val icon: String
+    val titleRes: Int,
+    val iconRes: Int
 ) {
-    HOME("home", "Главная", "⌂"),
-    EXERCISES("exercises", "Упражнения", "🚘"),
-    CHECKLIST("checklist", "Памятка", "✓"),
-    QUIZ("quiz", "Тест", "?"),
-    WEATHER("weather", "Погода", "☀")
+    HOME("home", R.string.txt_glavnaya, R.string.txt_icon_home),
+    EXERCISES("exercises", R.string.txt_uprazhneniya, R.string.txt_icon_car_front),
+    CHECKLIST("checklist", R.string.txt_pamyatka, R.string.txt_icon_check),
+    QUIZ("quiz", R.string.txt_test, R.string.nav_icon_quiz),
+    WEATHER("weather", R.string.txt_pogoda, R.string.nav_icon_weather)
 }
 
 @Composable
 internal fun AppNavigation(onQuizCompleted: (Int, Int) -> Unit) {
     val context = LocalContext.current.applicationContext
     val database = remember(context) { AppDatabase.getInstance(context) }
-    val repository = remember(database) { DrivingRepository(database) }
+    val repository = remember(database) { DrivingRepository(database, context) }
     val preferences = remember(context) { UserPreferences(context) }
     val scope = rememberCoroutineScope()
 
@@ -94,8 +96,8 @@ internal fun AppNavigation(onQuizCompleted: (Int, Int) -> Unit) {
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navController.navigateToTab(tab.route) },
-                            icon = { Text(tab.icon, fontSize = 19.sp) },
-                            label = { Text(tab.title, fontSize = 10.sp) }
+                            icon = { Text(stringResource(tab.iconRes), fontSize = 19.sp) },
+                            label = { Text(stringResource(tab.titleRes), fontSize = 10.sp) }
                         )
                     }
                 }
@@ -167,7 +169,7 @@ internal fun AppNavigation(onQuizCompleted: (Int, Int) -> Unit) {
                         ExerciseDetailScreen(exercise = exercise, onBack = { navController.popBackStack() })
                     } else {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Упражнение не найдено")
+                            Text(stringResource(R.string.txt_uprazhnenie_ne_naideno))
                         }
                     }
                 }

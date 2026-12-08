@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import ru.nikita.autoexam.MainActivity
+import ru.nikita.autoexam.R
 
 object NotificationHelper {
     private const val CHANNEL_ID = "quiz_results"
@@ -18,10 +19,10 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Результаты мини-теста",
+                context.getString(R.string.txt_rezultaty_mini_testa),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Уведомления о завершении тренировочного теста"
+                description = context.getString(R.string.txt_uvedomleniya_o_zavershenii_trenirovochnogo_testa)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
@@ -38,17 +39,16 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val title = if (total > 0 && score.toDouble() / total >= 0.8) {
-            "Отличный результат!"
+            context.getString(R.string.notification_result_title_good)
         } else {
-            "Тест завершён"
+            context.getString(R.string.notification_result_title)
         }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
-            .setContentText("Правильных ответов: $score из $total. Продолжайте подготовку!")
+            .setContentText(context.getString(R.string.notification_result_short, score, total))
             .setStyle(NotificationCompat.BigTextStyle().bigText(
-                "Вы завершили тренировочный тест. Правильных ответов: $score из $total. " +
-                    "Повторяйте упражнения и разбирайте сложные моменты с инструктором."
+                context.getString(R.string.notification_result_big, score, total)
             ))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)

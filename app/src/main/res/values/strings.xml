@@ -281,4 +281,6 @@
     <string name="notification_result_title">Тест завершён</string>
     <string name="notification_result_short">Правильных ответов: %1$d из %2$d. Продолжайте подготовку!</string>
     <string name="notification_result_big">Вы завершили тренировочный тест. Правильных ответов: %1$d из %2$d. Повторяйте упражнения и разбирайте сложные моменты с инструктором.</string>
+    <string name="nav_icon_quiz">?</string>
+    <string name="nav_icon_weather">☀</string>
 </resources>
