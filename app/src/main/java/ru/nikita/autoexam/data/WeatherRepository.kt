@@ -33,7 +33,7 @@ class WeatherRepository(context: Context) {
             "?name=$encodedCity&count=1&language=ru&format=json"
         val geocoding = getJson(geocodingUrl)
         val location = geocoding.optJSONArray("results")?.optJSONObject(0)
-            ?: throw IllegalArgumentException(appContext.getString(R.string.txt_gorod_ne_naiden_proverte_nazvanie_i_poprobuite_esche_raz))
+            ?: throw IllegalArgumentException(appContext.getString(R.string.txt_gorod_ne_naiden_proverte_nazvanie_i_poprob))
 
         val latitude = location.getDouble("latitude")
         val longitude = location.getDouble("longitude")
@@ -50,7 +50,7 @@ class WeatherRepository(context: Context) {
         )
         val forecast = getJson(forecastUrl)
         val current = forecast.optJSONObject("current")
-            ?: throw IOException(appContext.getString(R.string.txt_servis_ne_vernul_tekuschie_pogodnye_usloviya))
+            ?: throw IOException(appContext.getString(R.string.txt_servis_ne_vernul_tekuschie_pogodnye_uslovi))
 
         DrivingWeather(
             city = cityName,

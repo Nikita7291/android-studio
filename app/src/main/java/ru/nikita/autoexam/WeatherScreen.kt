@@ -49,7 +49,7 @@ internal fun WeatherScreen() {
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val loadErrorFallback = stringResource(R.string.txt_ne_udalos_zagruzit_pogodu_proverte_podklyuchenie_k_internetu)
+    val loadErrorFallback = stringResource(R.string.txt_ne_udalos_zagruzit_pogodu_proverte_podklyu)
     val repository = remember { WeatherRepository(context) }
     val scope = rememberCoroutineScope()
 

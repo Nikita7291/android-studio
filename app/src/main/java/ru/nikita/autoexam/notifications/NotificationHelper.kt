@@ -22,7 +22,7 @@ object NotificationHelper {
                 context.getString(R.string.txt_rezultaty_mini_testa),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.txt_uvedomleniya_o_zavershenii_trenirovochnogo_testa)
+                description = context.getString(R.string.txt_uvedomleniya_o_zavershenii_trenirovochnogo)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
