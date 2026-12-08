@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import ru.nikita.autoexam.navigation.AppNavigation
 import ru.nikita.autoexam.notifications.NotificationHelper
 import ru.nikita.autoexam.settings.UserPreferences
@@ -145,21 +146,21 @@ internal fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Text(
-            text = "ПОДГОТОВКА К ВОЖДЕНИЮ",
+            text = stringResource(R.string.txt_podgotovka_k_vozhdeniyu),
             color = PrimaryBlue,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.4.sp
         )
         Text(
-            text = "Практический\nэкзамен ГИБДД",
+            text = stringResource(R.string.txt_prakticheskiinekzamen_gibdd),
             color = DarkText,
             fontSize = 31.sp,
             lineHeight = 36.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Разбирайте упражнения, повторяйте важные действия и проверяйте свои знания перед экзаменом.",
+            text = stringResource(R.string.txt_razbiraite_uprazhneniya_povtoryaite_vazhny),
             color = MutedText,
             fontSize = 15.sp,
             lineHeight = 22.sp
@@ -175,16 +176,16 @@ internal fun HomeScreen(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("ВАША ПОДГОТОВКА", color = Color(0xFFDCE5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.txt_vasha_podgotovka), color = Color(0xFFDCE5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Тренируйтесь спокойно и по шагам",
+                    stringResource(R.string.txt_treniruites_spokoino_i_po_shagam),
                     color = Color.White,
                     fontSize = 22.sp,
                     lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Пять разборов упражнений и короткий тест помогут систематизировать материал.",
+                    stringResource(R.string.txt_pyat_razborov_uprazhnenii_i_korotkii_test),
                     color = Color(0xFFE9EEFF),
                     fontSize = 14.sp,
                     lineHeight = 20.sp
@@ -194,58 +195,58 @@ internal fun HomeScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = PrimaryBlue),
                     shape = RoundedCornerShape(14.dp)
                 ) {
-                    Text("Перейти к упражнениям", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.txt_pereiti_k_uprazhneniyam), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("5", "упражнений", Modifier.weight(1f))
-            MetricCard("8", "пунктов памятки", Modifier.weight(1f))
-            MetricCard("5", "вопросов", Modifier.weight(1f))
+            MetricCard(5, stringResource(R.string.txt_uprazhnenii), Modifier.weight(1f))
+            MetricCard(8, stringResource(R.string.txt_punktov_pamyatki), Modifier.weight(1f))
+            MetricCard(5, stringResource(R.string.txt_voprosov), Modifier.weight(1f))
         }
 
-        SectionHeading("Быстрый доступ", "Выберите, с чего начать")
+        SectionHeading(stringResource(R.string.txt_bystryi_dostup), stringResource(R.string.txt_vyberite_s_chego_nachat))
         ActionCard(
-            icon = "🚗",
-            title = "Разобрать упражнение",
-            subtitle = "Порядок действий и частые ошибки",
+            icon = stringResource(R.string.txt_icon_car),
+            title = stringResource(R.string.txt_razobrat_uprazhnenie),
+            subtitle = stringResource(R.string.txt_poryadok_deistvii_i_chastye_oshibki),
             onClick = { onOpenExercise(1) }
         )
         ActionCard(
-            icon = "📋",
-            title = "Проверить себя перед стартом",
-            subtitle = "Короткая памятка водителя",
+            icon = stringResource(R.string.txt_icon_checklist),
+            title = stringResource(R.string.txt_proverit_sebya_pered_startom),
+            subtitle = stringResource(R.string.txt_korotkaya_pamyatka_voditelya),
             onClick = onOpenChecklist
         )
         ActionCard(
-            icon = "🧠",
-            title = "Пройти мини-тест",
-            subtitle = "Пять вопросов для повторения",
+            icon = stringResource(R.string.txt_icon_brain),
+            title = stringResource(R.string.txt_proiti_mini_test),
+            subtitle = stringResource(R.string.txt_pyat_voprosov_dlya_povtoreniya),
             onClick = onOpenQuiz
         )
 
         ActionCard(
-            icon = "🌦️",
-            title = "Погода для поездки",
-            subtitle = "Текущие условия и рекомендации водителю",
+            icon = stringResource(R.string.txt_icon_weather),
+            title = stringResource(R.string.txt_pogoda_dlya_poezdki),
+            subtitle = stringResource(R.string.txt_tekuschie_usloviya_i_rekomendatsii_voditel),
             onClick = onOpenWeather
         )
         ActionCard(
-            icon = "🗂️",
-            title = "Управление данными",
-            subtitle = "Добавление, изменение и удаление записей",
+            icon = stringResource(R.string.txt_icon_folder),
+            title = stringResource(R.string.txt_upravlenie_dannymi),
+            subtitle = stringResource(R.string.txt_dobavlenie_izmenenie_i_udalenie_zapisei),
             onClick = onOpenDataManagement
         )
         ActionCard(
             icon = "⚙️",
-            title = "Настройки",
-            subtitle = "Имя пользователя и уведомления",
+            title = stringResource(R.string.txt_nastroiki),
+            subtitle = stringResource(R.string.txt_imya_polzovatelya_i_uvedomleniya),
             onClick = onOpenSettings
         )
 
         Text(
-            text = "Учебные материалы. Выполняйте упражнения на автомобиле только под контролем инструктора.",
+            text = stringResource(R.string.txt_uchebnye_materialy_vypolnyaite_uprazhneniy),
             color = MutedText,
             fontSize = 12.sp,
             lineHeight = 17.sp
@@ -254,7 +255,7 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun MetricCard(value: String, label: String, modifier: Modifier = Modifier) {
+private fun MetricCard(value: Int, label: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -267,7 +268,7 @@ private fun MetricCard(value: String, label: String, modifier: Modifier = Modifi
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(value, color = PrimaryBlue, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text(value.toString(), color = PrimaryBlue, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Text(label, color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 13.sp)
         }
     }
@@ -322,9 +323,9 @@ internal fun ExerciseListScreen(
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp)) {
-            Text("ТРЕНИРОВКА", color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+            Text(stringResource(R.string.txt_trenirovka), color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
             Spacer(Modifier.height(6.dp))
-            SectionHeading("Упражнения", "Выберите тему для повторения")
+            SectionHeading(stringResource(R.string.txt_uprazhneniya), stringResource(R.string.txt_vyberite_temu_dlya_povtoreniya))
         }
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -381,28 +382,28 @@ internal fun ExerciseDetailScreen(exercise: DrivingExercise, onBack: () -> Unit)
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text("←  Назад", color = PrimaryBlue, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.txt_nazad), color = PrimaryBlue, fontWeight = FontWeight.SemiBold)
         }
         Text(exercise.icon, fontSize = 34.sp)
         Text(exercise.title, color = DarkText, fontSize = 28.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
         Text(exercise.description, color = MutedText, fontSize = 14.sp, lineHeight = 21.sp)
-        InfoPanel(title = "Цель упражнения", text = exercise.goal, background = SoftBlue)
+        InfoPanel(title = stringResource(R.string.txt_tsel_uprazhneniya), text = exercise.goal, background = SoftBlue)
         if (exercise.id == 1) {
             ParkingManeuverAnimation()
         }
-        SectionHeading("Порядок выполнения", "Учебный алгоритм для разбора с инструктором")
+        SectionHeading(stringResource(R.string.txt_poryadok_vypolneniya), stringResource(R.string.txt_uchebnyi_algoritm_dlya_razbora_s_instrukto))
         exercise.steps.forEachIndexed { index, step ->
             StepCard(number = index + 1, text = step)
         }
         InfoPanel(
-            title = "Частые ошибки",
+            title = stringResource(R.string.txt_chastye_oshibki),
             text = exercise.mistakes.joinToString(separator = "\n") { "•  $it" },
             background = SoftOrange
         )
-        InfoPanel(title = "Полезный совет", text = exercise.tip, background = SoftGreen)
+        InfoPanel(title = stringResource(R.string.txt_poleznyi_sovet), text = exercise.tip, background = SoftGreen)
         ExercisePhotoSection(exerciseId = exercise.id)
         Text(
-            "Важно: конкретные требования и порядок выполнения упражнений уточняйте у инструктора и по актуальным материалам автошколы.",
+            stringResource(R.string.txt_vazhno_konkretnye_trebovaniya_i_poryadok_v),
             color = MutedText,
             fontSize = 12.sp,
             lineHeight = 17.sp
@@ -462,14 +463,14 @@ internal fun ChecklistScreen(
             .padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("ПАМЯТКА", color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-        SectionHeading("Перед началом движения", "Отмечайте пункты по мере проверки")
+        Text(stringResource(R.string.txt_pamyatka), color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+        SectionHeading(stringResource(R.string.txt_pered_nachalom_dvizheniya), stringResource(R.string.txt_otmechaite_punkty_po_mere_proverki))
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Выполнено", color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.txt_vypolneno), color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    Text("$completedCount из ${items.size}", color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.checklist_progress, completedCount, items.size), color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
                     progress = progress,
@@ -505,11 +506,11 @@ internal fun ChecklistScreen(
             }
         }
         if (items.isNotEmpty() && completedCount == items.size) {
-            Text("Все пункты отмечены", color = Color(0xFF16845D), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.txt_vse_punkty_otmecheny), color = Color(0xFF16845D), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         InfoPanel(
-            title = "Помните",
-            text = "Отметки сохраняются в локальной базе данных и остаются после закрытия приложения.",
+            title = stringResource(R.string.txt_pomnite),
+            text = stringResource(R.string.txt_otmetki_sohranyayutsya_v_lokalnoi_baze_dan),
             background = SoftGreen
         )
     }
@@ -519,7 +520,7 @@ internal fun ChecklistScreen(
 internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, Int) -> Unit) {
     if (questions.isEmpty()) {
         Column(modifier = Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text("Вопросы загружаются…", color = MutedText)
+            Text(stringResource(R.string.txt_voprosy_zagruzhayutsya), color = MutedText)
         }
         return
     }
@@ -536,7 +537,7 @@ internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, In
             .padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("ПРОВЕРКА ЗНАНИЙ", color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+        Text(stringResource(R.string.txt_proverka_znanii), color = PrimaryBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
         if (finished) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                 Column(
@@ -544,11 +545,11 @@ internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, In
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("🏁", fontSize = 42.sp)
-                    Text("Тест завершён", color = DarkText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("$score из ${questions.size}", color = PrimaryBlue, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.txt_icon_finish), fontSize = 42.sp)
+                    Text(stringResource(R.string.txt_test_zavershen), color = DarkText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.quiz_score, score, questions.size), color = PrimaryBlue, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Повторяйте материалы и разбирайте сложные моменты с инструктором.",
+                        stringResource(R.string.txt_povtoryaite_materialy_i_razbiraite_slozhny),
                         color = MutedText,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -564,16 +565,16 @@ internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, In
                         },
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Пройти ещё раз")
+                        Text(stringResource(R.string.txt_proiti_esche_raz))
                     }
                 }
             }
         } else {
             val question = questions[questionIndex]
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Вопрос ${questionIndex + 1} из ${questions.size}", color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.quiz_question_progress, questionIndex + 1, questions.size), color = DarkText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                Text("Счёт: $score", color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.quiz_score_label, score), color = PrimaryBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
             LinearProgressIndicator(
                 progress = (questionIndex + 1).toFloat() / questions.size.toFloat(),
@@ -613,7 +614,7 @@ internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, In
             }
             if (answerChecked) {
                 InfoPanel(
-                    title = if (selectedAnswer == question.correctAnswerIndex) "Верно!" else "Правильный ответ отмечен зелёным",
+                    title = if (selectedAnswer == question.correctAnswerIndex) stringResource(R.string.txt_verno) else stringResource(R.string.txt_pravilnyi_otvet_otmechen_zelenym),
                     text = question.explanation,
                     background = if (selectedAnswer == question.correctAnswerIndex) SoftGreen else SoftOrange
                 )
@@ -638,15 +639,15 @@ internal fun QuizScreen(questions: List<QuizQuestion>, onQuizCompleted: (Int, In
             ) {
                 Text(
                     when {
-                        !answerChecked -> "Проверить ответ"
-                        questionIndex == questions.lastIndex -> "Посмотреть результат"
-                        else -> "Следующий вопрос"
+                        !answerChecked -> stringResource(R.string.txt_proverit_otvet)
+                        questionIndex == questions.lastIndex -> stringResource(R.string.txt_posmotret_rezultat)
+                        else -> stringResource(R.string.txt_sleduyuschii_vopros)
                     }
                 )
             }
         }
         Text(
-            "Тест учебный и не является официальным экзаменационным билетом.",
+            stringResource(R.string.txt_test_uchebnyi_i_ne_yavlyaetsya_ofitsialnym),
             color = MutedText,
             fontSize = 12.sp,
             lineHeight = 17.sp

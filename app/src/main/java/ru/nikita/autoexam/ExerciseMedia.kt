@@ -69,6 +69,7 @@ private val MediaLine = Color(0xFFB8C3D2)
 
 @Composable
 internal fun ParkingManeuverAnimation() {
+    val context = LocalContext.current
     val transition = rememberInfiniteTransition(label = "parking_maneuver")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -88,9 +89,9 @@ internal fun ParkingManeuverAnimation() {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Анимация манёвра", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(context.getString(R.string.txt_animatsiya_manevra), fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Траектория параллельной парковки задним ходом",
+                context.getString(R.string.txt_traektoriya_parallelnoi_parkovki_zadnim_ho),
                 color = MediaMuted,
                 fontSize = 12.sp
             )
@@ -167,7 +168,7 @@ internal fun ParkingManeuverAnimation() {
                 val rotation = if (progress < 0.38f) 0f else -82f * reversePhase
 
                 Text(
-                    text = "🚗",
+                    text = context.getString(R.string.txt_icon_car),
                     modifier = Modifier
                         .offset {
                             IntOffset(
@@ -184,9 +185,9 @@ internal fun ParkingManeuverAnimation() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("1. Подъезд", color = MediaMuted, fontSize = 11.sp)
-                Text("2. Манёвр", color = MediaMuted, fontSize = 11.sp)
-                Text("3. Парковка", color = MediaMuted, fontSize = 11.sp)
+                Text(context.getString(R.string.txt_1_podezd), color = MediaMuted, fontSize = 11.sp)
+                Text(context.getString(R.string.txt_2_manevr), color = MediaMuted, fontSize = 11.sp)
+                Text(context.getString(R.string.txt_3_parkovka), color = MediaMuted, fontSize = 11.sp)
             }
         }
     }
@@ -213,7 +214,7 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                errorMessage = error.message ?: "Не удалось сохранить фотографию."
+                errorMessage = error.message ?: context.getString(R.string.txt_ne_udalos_sohranit_fotografiyu)
             } finally {
                 temporaryFile?.delete()
                 isSaving = false
@@ -254,9 +255,9 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Фотография упражнения", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(context.getString(R.string.txt_fotografiya_uprazhneniya), fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Добавьте снимок площадки или заметку с занятия. Фото хранится в приложении.",
+                context.getString(R.string.txt_dobavte_snimok_ploschadki_ili_zametku_s_za),
                 color = MediaMuted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp
@@ -265,7 +266,7 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
             if (imageBitmap != null) {
                 Image(
                     bitmap = imageBitmap,
-                    contentDescription = "Фотография упражнения",
+                    contentDescription = context.getString(R.string.txt_fotografiya_uprazhneniya),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(210.dp)
@@ -280,7 +281,7 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
                     },
                     enabled = !isSaving
                 ) {
-                    Text("Удалить фотографию")
+                    Text(context.getString(R.string.txt_udalit_fotografiyu))
                 }
             }
 
@@ -297,14 +298,14 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
                     enabled = !isSaving,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Выбрать фото")
+                    Text(context.getString(R.string.txt_vybrat_foto))
                 }
                 OutlinedButton(
                     onClick = {
                         try {
                             val directory = File(context.cacheDir, "exercise_photos")
                             if (!directory.exists() && !directory.mkdirs()) {
-                                throw IOException("Не удалось создать временную папку.")
+                                throw IOException(context.getString(R.string.txt_ne_udalos_sozdat_vremennuyu_papku))
                             }
                             val file = File.createTempFile("exercise_\${exerciseId}_", ".jpg", directory)
                             val uri = FileProvider.getUriForFile(
@@ -316,13 +317,13 @@ internal fun ExercisePhotoSection(exerciseId: Int) {
                             pendingCameraUri = uri
                             camera.launch(uri)
                         } catch (error: Exception) {
-                            errorMessage = error.message ?: "Не удалось запустить камеру."
+                            errorMessage = error.message ?: context.getString(R.string.txt_ne_udalos_zapustit_kameru)
                         }
                     },
                     enabled = !isSaving,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Сделать фото")
+                    Text(context.getString(R.string.txt_sdelat_foto))
                 }
             }
 
@@ -357,10 +358,10 @@ private object ExercisePhotoStore {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, bounds)
-            } ?: throw IOException("Не удалось открыть выбранное изображение.")
+            } ?: throw IOException(context.getString(R.string.txt_ne_udalos_otkryt_vybrannoe_izobrazhenie))
 
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                throw IOException("Выбранный файл не является изображением.")
+                throw IOException(context.getString(R.string.txt_vybrannyi_fail_ne_yavlyaetsya_izobrazhenie))
             }
 
             var sampleSize = 1
@@ -374,17 +375,17 @@ private object ExercisePhotoStore {
             val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
             val bitmap = resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, options)
-            } ?: throw IOException("Не удалось обработать изображение.")
+            } ?: throw IOException(context.getString(R.string.txt_ne_udalos_obrabotat_izobrazhenie))
 
             try {
                 val directory = File(context.filesDir, "exercise_photos")
                 if (!directory.exists() && !directory.mkdirs()) {
-                    throw IOException("Не удалось создать папку для фотографий.")
+                    throw IOException(context.getString(R.string.txt_ne_udalos_sozdat_papku_dlya_fotografii))
                 }
                 val target = File(directory, "exercise_\${exerciseId}.jpg")
                 FileOutputStream(target).use { output ->
                     if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 86, output)) {
-                        throw IOException("Не удалось сохранить фотографию.")
+                        throw IOException(context.getString(R.string.txt_ne_udalos_sohranit_fotografiyu))
                     }
                 }
                 context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)

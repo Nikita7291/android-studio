@@ -33,6 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import ru.nikita.autoexam.R
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -43,10 +46,10 @@ import ru.nikita.autoexam.data.DrivingRepository
 import ru.nikita.autoexam.data.QuizQuestion
 import ru.nikita.autoexam.settings.UserPreferences
 
-private enum class DataSection(val label: String) {
-    EXERCISES("Упражнения"),
-    QUESTIONS("Вопросы"),
-    CHECKLIST("Памятка")
+private enum class DataSection(val labelRes: Int) {
+    EXERCISES(R.string.txt_uprazhneniya),
+    QUESTIONS(R.string.txt_voprosy),
+    CHECKLIST(R.string.txt_pamyatka)
 }
 
 @Composable
@@ -56,6 +59,7 @@ internal fun DataManagementScreen(
     checklistItems: List<ChecklistItem>,
     repository: DrivingRepository
 ) {
+    val context = LocalContext.current
     var selectedSection by rememberSaveable { mutableStateOf(DataSection.EXERCISES.name) }
     var exerciseToEdit by remember { mutableStateOf<DrivingExercise?>(null) }
     var questionToEdit by remember { mutableStateOf<QuizQuestion?>(null) }
@@ -70,15 +74,15 @@ internal fun DataManagementScreen(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Управление данными")
-        Text("Записи хранятся локально в базе Room. Выберите раздел для просмотра и редактирования.")
+        Text(stringResource(R.string.txt_upravlenie_dannymi))
+        Text(stringResource(R.string.txt_zapisi_hranyatsya_lokalno_v_baze_room_vybe))
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DataSection.values().forEach { item ->
                 FilterChip(
                     selected = section == item,
                     onClick = { selectedSection = item.name },
-                    label = { Text(item.label) }
+                    label = { Text(stringResource(item.labelRes)) }
                 )
             }
         }
@@ -86,9 +90,9 @@ internal fun DataManagementScreen(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 when (section) {
-                    DataSection.EXERCISES -> "Записей: ${exercises.size}"
-                    DataSection.QUESTIONS -> "Записей: ${questions.size}"
-                    DataSection.CHECKLIST -> "Записей: ${checklistItems.size}"
+                    DataSection.EXERCISES -> stringResource(R.string.records_count, exercises.size)
+                    DataSection.QUESTIONS -> stringResource(R.string.records_count, questions.size)
+                    DataSection.CHECKLIST -> stringResource(R.string.records_count, checklistItems.size)
                 }
             )
             Button(
@@ -99,7 +103,7 @@ internal fun DataManagementScreen(
                         DataSection.CHECKLIST -> { checklistToEdit = null; showChecklistDialog = true }
                     }
                 }
-            ) { Text("Добавить") }
+            ) { Text(stringResource(R.string.txt_dobavit)) }
         }
 
         when (section) {
@@ -110,14 +114,14 @@ internal fun DataManagementScreen(
                 modifier = Modifier.weight(1f)
             )
             DataSection.QUESTIONS -> EntityRecyclerView(
-                items = questions, title = { it.question }, details = { "${it.answers.size} варианта ответа" },
+                items = questions, title = { it.question }, details = { context.getString(R.string.answers_count, it.answers.size) },
                 onEdit = { questionToEdit = it; showQuestionDialog = true },
                 onDelete = { item -> scope.launch { repository.deleteQuestion(item) } },
                 modifier = Modifier.weight(1f)
             )
             DataSection.CHECKLIST -> EntityRecyclerView(
                 items = checklistItems, title = { it.title },
-                details = { if (it.isChecked) "Выполнено" else "Не выполнено" },
+                details = { if (it.isChecked) stringResource(R.string.txt_vypolneno) else stringResource(R.string.txt_ne_vypolneno) },
                 onEdit = { checklistToEdit = it; showChecklistDialog = true },
                 onDelete = { item -> scope.launch { repository.deleteChecklistItem(item) } },
                 modifier = Modifier.weight(1f)
@@ -224,8 +228,8 @@ private class EntityAdapter<T : Any>(
             setPadding(0, dp(context, 5), 0, dp(context, 6))
         }
         val buttons = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val edit = AndroidButton(context).apply { text = "Изменить" }
-        val delete = AndroidButton(context).apply { text = "Удалить" }
+        val edit = AndroidButton(context).apply { text = context.getString(R.string.txt_izmenit) }
+        val delete = AndroidButton(context).apply { text = context.getString(R.string.txt_udalit) }
         buttons.addView(edit, LinearLayout.LayoutParams(0, dp(context, 44), 1f))
         buttons.addView(delete, LinearLayout.LayoutParams(0, dp(context, 44), 1f))
         root.addView(title)
@@ -261,8 +265,10 @@ private fun ExerciseEditorDialog(
     onSave: (DrivingExercise) -> Unit
 ) {
     var title by remember(item) { mutableStateOf(item?.title.orEmpty()) }
-    var icon by remember(item) { mutableStateOf(item?.icon ?: "🚗") }
-    var duration by remember(item) { mutableStateOf(item?.duration ?: "5 минут") }
+    val defaultCarIcon = stringResource(R.string.txt_icon_car)
+    val defaultDuration = stringResource(R.string.txt_5_minut)
+    var icon by remember(item) { mutableStateOf(item?.icon ?: defaultCarIcon) }
+    var duration by remember(item) { mutableStateOf(item?.duration ?: defaultDuration) }
     var description by remember(item) { mutableStateOf(item?.description.orEmpty()) }
     var goal by remember(item) { mutableStateOf(item?.goal.orEmpty()) }
     var steps by remember(item) { mutableStateOf(item?.steps?.joinToString("\n").orEmpty()) }
@@ -271,20 +277,20 @@ private fun ExerciseEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (item == null) "Новое упражнение" else "Изменить упражнение") },
+        title = { Text(if (item == null) stringResource(R.string.txt_novoe_uprazhnenie) else stringResource(R.string.txt_izmenit_uprazhnenie)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().height(440.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(title, { title = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Название") }, singleLine = true)
-                OutlinedTextField(icon, { icon = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Значок") }, singleLine = true)
-                OutlinedTextField(duration, { duration = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Время") }, singleLine = true)
-                OutlinedTextField(description, { description = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Описание") })
-                OutlinedTextField(goal, { goal = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Цель") })
-                OutlinedTextField(steps, { steps = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Шаги — каждый с новой строки") })
-                OutlinedTextField(mistakes, { mistakes = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Ошибки — каждая с новой строки") })
-                OutlinedTextField(tip, { tip = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Совет") })
+                OutlinedTextField(title, { title = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_nazvanie)) }, singleLine = true)
+                OutlinedTextField(icon, { icon = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_znachok)) }, singleLine = true)
+                OutlinedTextField(duration, { duration = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_vremya)) }, singleLine = true)
+                OutlinedTextField(description, { description = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_opisanie)) })
+                OutlinedTextField(goal, { goal = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_tsel)) })
+                OutlinedTextField(steps, { steps = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_shagi_kazhdyi_s_novoi_stroki)) })
+                OutlinedTextField(mistakes, { mistakes = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_oshibki_kazhdaya_s_novoi_stroki)) })
+                OutlinedTextField(tip, { tip = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_sovet)) })
             }
         },
         confirmButton = {
@@ -295,8 +301,8 @@ private fun ExerciseEditorDialog(
                         DrivingExercise(
                             id = item?.id ?: 0,
                             title = title.trim(),
-                            icon = icon.ifBlank { "🚗" },
-                            duration = duration.ifBlank { "5 минут" },
+                            icon = icon.ifBlank { defaultCarIcon },
+                            duration = duration.ifBlank { defaultDuration },
                             description = description.trim(),
                             goal = goal.trim(),
                             steps = steps.lines().map { it.trim() }.filter { it.isNotEmpty() },
@@ -305,9 +311,9 @@ private fun ExerciseEditorDialog(
                         )
                     )
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.txt_sohranit)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.txt_otmena)) } }
     )
 }
 
@@ -326,16 +332,16 @@ private fun QuestionEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (item == null) "Новый вопрос" else "Изменить вопрос") },
+        title = { Text(if (item == null) stringResource(R.string.txt_novyi_vopros) else stringResource(R.string.txt_izmenit_vopros)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().height(360.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(question, { question = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Вопрос") })
-                OutlinedTextField(answers, { answers = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Варианты — каждый с новой строки") })
-                OutlinedTextField(correctAnswer, { correctAnswer = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Номер правильного ответа") }, singleLine = true)
-                OutlinedTextField(explanation, { explanation = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Пояснение") })
+                OutlinedTextField(question, { question = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_vopros)) })
+                OutlinedTextField(answers, { answers = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_varianty_kazhdyi_s_novoi_stroki)) })
+                OutlinedTextField(correctAnswer, { correctAnswer = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_nomer_pravilnogo_otveta)) }, singleLine = true)
+                OutlinedTextField(explanation, { explanation = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.txt_poyasnenie)) })
             }
         },
         confirmButton = {
@@ -353,9 +359,9 @@ private fun QuestionEditorDialog(
                         )
                     )
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.txt_sohranit)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.txt_otmena)) } }
     )
 }
 
@@ -368,13 +374,13 @@ private fun ChecklistEditorDialog(
     var title by remember(item) { mutableStateOf(item?.title.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (item == null) "Новый пункт" else "Изменить пункт") },
+        title = { Text(if (item == null) stringResource(R.string.txt_novyi_punkt) else stringResource(R.string.txt_izmenit_punkt)) },
         text = {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Название пункта") }
+                label = { Text(stringResource(R.string.txt_nazvanie_punkta)) }
             )
         },
         confirmButton = {
@@ -389,9 +395,9 @@ private fun ChecklistEditorDialog(
                         )
                     )
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.txt_sohranit)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.txt_otmena)) } }
     )
 }
 
@@ -405,20 +411,20 @@ internal fun SettingsScreen(preferences: UserPreferences) {
         modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Настройки пользователя")
+        Text(stringResource(R.string.txt_nastroiki_polzovatelya))
         Card(colors = CardDefaults.cardColors()) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = userName,
                     onValueChange = { userName = it; saved = false },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Имя пользователя") },
+                    label = { Text(stringResource(R.string.txt_imya_polzovatelya)) },
                     singleLine = true
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Уведомления")
-                        Text("Сохранённое предпочтение пользователя")
+                        Text(stringResource(R.string.txt_uvedomleniya))
+                        Text(stringResource(R.string.txt_sohranennoe_predpochtenie_polzovatelya))
                     }
                     Switch(
                         checked = notificationsEnabled,
@@ -433,11 +439,11 @@ internal fun SettingsScreen(preferences: UserPreferences) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Сохранить настройки")
+                    Text(stringResource(R.string.txt_sohranit_nastroiki))
                 }
-                if (saved) Text("Настройки сохранены")
+                if (saved) Text(stringResource(R.string.txt_nastroiki_sohraneny))
             }
         }
-        Text("Параметры сохраняются на устройстве с помощью SharedPreferences.")
+        Text(stringResource(R.string.txt_parametry_sohranyayutsya_na_ustroistve_s_p))
     }
 }
