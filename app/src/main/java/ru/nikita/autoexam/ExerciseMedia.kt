@@ -61,7 +61,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import kotlin.math.roundToInt
-
+import android.graphics.Bitmap
 private val MediaBlue = Color(0xFF315CE8)
 private val MediaMuted = Color(0xFF68748C)
 private val MediaRoad = Color(0xFFE8EDF4)
