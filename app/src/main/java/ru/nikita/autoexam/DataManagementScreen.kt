@@ -121,7 +121,7 @@ internal fun DataManagementScreen(
             )
             DataSection.CHECKLIST -> EntityRecyclerView(
                 items = checklistItems, title = { it.title },
-                details = { if (it.isChecked) stringResource(R.string.txt_vypolneno) else stringResource(R.string.txt_ne_vypolneno) },
+                details = { if (it.isChecked) context.getString(R.string.txt_vypolneno) else context.getString(R.string.txt_ne_vypolneno) },
                 onEdit = { checklistToEdit = it; showChecklistDialog = true },
                 onDelete = { item -> scope.launch { repository.deleteChecklistItem(item) } },
                 modifier = Modifier.weight(1f)
